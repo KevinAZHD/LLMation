@@ -1,0 +1,35 @@
+{
+  "id": "baja_producto_v1",
+  "titulo": "Baja de Producto",
+  "descripcion": "Procedimiento para dar de baja un producto del inventario. Registra el producto con stock 0 para marcarlo como no disponible y pulsa Guardar.",
+  "app": "formulario_productos",
+  "url": "{{FORM_URL}}",
+  "tags": ["baja", "eliminar", "borrar", "producto", "inventario", "delete"],
+  "param_schema": {
+    "nombre": {
+      "type": "string",
+      "description": "Nombre del producto a dar de baja",
+      "required": true
+    },
+    "precio": {
+      "type": "float",
+      "description": "Precio del producto (se mantiene para registro)",
+      "required": true
+    },
+    "categoria": {
+      "type": "enum",
+      "values": ["camisetas", "sudaderas", "pantalones", "accesorios"],
+      "description": "Categoria del producto a dar de baja",
+      "required": true
+    }
+  },
+  "steps": [
+    { "type": "wait", "ms": 500 },
+    { "type": "type", "target": { "by": "css", "value": "#nombre" }, "value": "{{nombre}}" },
+    { "type": "type", "target": { "by": "css", "value": "#precio" }, "value": "{{precio}}" },
+    { "type": "type", "target": { "by": "css", "value": "#stock" }, "value": "0" },
+    { "type": "select", "target": { "by": "css", "value": "#categoria" }, "value": "{{categoria}}" },
+    { "type": "click", "target": { "by": "css", "value": "#btn_guardar" } },
+    { "type": "wait_for_text", "target": { "by": "css", "value": "#toast" }, "contains": "Guardado" }
+  ]
+}

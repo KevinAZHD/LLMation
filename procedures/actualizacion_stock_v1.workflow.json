@@ -1,0 +1,40 @@
+{
+  "id": "actualizacion_stock_v1",
+  "titulo": "Actualización de Stock",
+  "descripcion": "Procedimiento para actualizar el stock de un producto existente. Rellena el nombre del producto con los datos actuales, ajusta el stock al nuevo valor y pulsa Guardar.",
+  "app": "formulario_productos",
+  "url": "{{FORM_URL}}",
+  "tags": ["actualizar", "stock", "modificar", "inventario", "update"],
+  "param_schema": {
+    "nombre": {
+      "type": "string",
+      "description": "Nombre del producto cuyo stock se va a actualizar",
+      "required": true
+    },
+    "precio": {
+      "type": "float",
+      "description": "Precio actual del producto en euros",
+      "required": true
+    },
+    "stock": {
+      "type": "integer",
+      "description": "Nuevo valor de stock (unidades disponibles)",
+      "required": true
+    },
+    "categoria": {
+      "type": "enum",
+      "values": ["camisetas", "sudaderas", "pantalones", "accesorios"],
+      "description": "Categoria actual del producto",
+      "required": true
+    }
+  },
+  "steps": [
+    { "type": "wait", "ms": 500 },
+    { "type": "type", "target": { "by": "css", "value": "#nombre" }, "value": "{{nombre}}" },
+    { "type": "type", "target": { "by": "css", "value": "#precio" }, "value": "{{precio}}" },
+    { "type": "type", "target": { "by": "css", "value": "#stock" }, "value": "{{stock}}" },
+    { "type": "select", "target": { "by": "css", "value": "#categoria" }, "value": "{{categoria}}" },
+    { "type": "click", "target": { "by": "css", "value": "#btn_guardar" } },
+    { "type": "wait_for_text", "target": { "by": "css", "value": "#toast" }, "contains": "Guardado" }
+  ]
+}

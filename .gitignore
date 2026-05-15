@@ -1,0 +1,26 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# RAG
+rag/chroma_db/
+
+# LangGraph sesiones SQLite
+langgraph_sessions.db
+
+# .NET MAUI
+ui/**/bin/
+ui/**/obj/
+*.user
+*.suo
+
+# IDE
+.vs/
+.vscode/
+.idea/
+
+# Entorno
+.env

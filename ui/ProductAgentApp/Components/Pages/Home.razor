@@ -1,0 +1,118 @@
+@page "/"
+@implements IDisposable
+@inject ChatViewModel ViewModel
+
+<PageTitle>LLMation</PageTitle>
+
+<main class="chat-shell">
+    <header class="chat-header">
+        <div class="avatar">
+            <svg class="robot-icon" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M19,6h-2V5c0-1.1-0.9-2-2-2h-6C7.9,3,7,3.9,7,5v1H5C3.9,6,3,6.9,3,8v11c0,1.1,0.9,2,2,2h14c1.1,0,2-0.9,2-2V8 C21,6.9,20.1,6,19,6z M10,13.5c-0.83,0-1.5-0.67-1.5-1.5s0.67-1.5,1.5-1.5s1.5,0.67,1.5,1.5S10.83,13.5,10,13.5z M14,13.5 c-0.83,0-1.5-0.67-1.5-1.5s0.67-1.5,1.5-1.5s1.5,0.67,1.5,1.5S14.83,13.5,14,13.5z M16,18H8v-2h8V18z"/>
+            </svg>
+        </div>
+        <div class="header-info">
+            <h1>LLMation Agente</h1>
+        </div>
+        <button class="clear-btn" @onclick="ClearChat" title="Limpiar chat">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM8 9h8v10H8V9zm7.5-5l-1-1h-5l-1 1H5v2h14V4h-3.5z"/>
+            </svg>
+        </button>
+    </header>
+
+    <section class="messages" @ref="_messagesRef" aria-live="polite">
+        @foreach (var message in ViewModel.Messages)
+        {
+            <article class="message @message.Role">
+                <p>@message.Content</p>
+            </article>
+        }
+
+        @if (ViewModel.IsBusy)
+        {
+            <div class="typing-indicator">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        }
+    </section>
+
+    @if (!string.IsNullOrWhiteSpace(ViewModel.Error))
+    {
+        <div class="error-panel">⚠ @ViewModel.Error</div>
+    }
+
+    <div class="composer">
+        <textarea @bind="ViewModel.CurrentMessage"
+                  @bind:event="oninput"
+                  @onkeydown="OnKeyDown"
+                  placeholder="Escribe un mensaje..."
+                  disabled="@ViewModel.IsBusy"
+                  rows="1"></textarea>
+        <button type="button" @onclick="SendAsync" disabled="@(!ViewModel.CanSend)" title="Enviar mensaje">
+            <svg class="send-icon" viewBox="0 0 24 24">
+                <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+            </svg>
+        </button>
+    </div>
+</main>
+
+@code {
+    private ElementReference _messagesRef;
+
+    protected override void OnInitialized()
+    {
+        ViewModel.PropertyChanged += OnViewModelChanged;
+    }
+
+    private async Task SendAsync()
+    {
+        await ViewModel.SendAsync();
+        await ScrollToBottom();
+    }
+
+    private void ClearChat()
+    {
+        ViewModel.ClearMessages();
+    }
+
+    private async Task OnKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter" && !e.ShiftKey && ViewModel.CanSend)
+        {
+            await SendAsync();
+        }
+    }
+
+    private async Task ScrollToBottom()
+    {
+        await Task.Delay(50);
+        try
+        {
+            await JS.InvokeVoidAsync("eval",
+                "document.querySelector('.messages')?.scrollTo({top: 999999, behavior: 'smooth'})");
+        }
+        catch { /* Ignorar si JS no está disponible */ }
+    }
+
+    private void OnViewModelChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs args)
+    {
+        _ = InvokeAsync(async () =>
+        {
+            StateHasChanged();
+            if (args.PropertyName == nameof(ViewModel.Messages))
+            {
+                await ScrollToBottom();
+            }
+        });
+    }
+
+    public void Dispose()
+    {
+        ViewModel.PropertyChanged -= OnViewModelChanged;
+    }
+
+    [Inject] private IJSRuntime JS { get; set; } = default!;
+}
